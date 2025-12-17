@@ -99,4 +99,8 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
 
 
+# ユーザーセッティングフォルダの追加
+UserSettings
+
+# 追加したアセット
 Assets/AddPackages
