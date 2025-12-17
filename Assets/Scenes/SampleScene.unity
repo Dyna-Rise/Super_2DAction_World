@@ -1127,7 +1127,7 @@ MonoBehaviour:
   runSpeed: 8
   jumpForce: 10
   dashBrakeForce: 20
-  groundCheck: {fileID: 1971208712}
+  player: {fileID: 1971208712}
   groundLayer:
     serializedVersion: 2
     m_Bits: 64

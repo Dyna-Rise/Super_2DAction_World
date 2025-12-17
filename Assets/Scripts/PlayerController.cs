@@ -6,10 +6,10 @@ public class PlayerController : MonoBehaviour
     public float walkSpeed = 5f;
     public float runSpeed = 8f; // ダッシュ時の速度
     public float jumpForce = 10f;
-    public float dashBrakeForce = 20f; // ダッシュ中のブレーキ力
+    public float dashBrakeForce = 20f; // ダッシュ中の+ブレーキ力
 
     // 地面判定用
-    public Transform groundCheck;
+    public Transform player;　//PlayerオブジェクトのTransform
     public LayerMask groundLayer;
     public float groundCheckRadius = 0.2f;
 
@@ -22,23 +22,23 @@ public class PlayerController : MonoBehaviour
     private float currentHorizontalVelocity;
 
     void Start()
-    {
-        rb = GetComponent<Rigidbody2D>();
+    {        
+        rb = GetComponent<Rigidbody2D>();　//Rigidbody2Dの取得
     }
 
     void Update()
     {
         // 地面判定
         isGrounded = Physics2D.OverlapCircle(
-            groundCheck.position,
+            player.position,
             groundCheckRadius, 
             groundLayer);
 
         // 左右入力
         moveInput = Input.GetAxisRaw("Horizontal");
 
-        // ダッシュ判定
-        isRunning = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift); // Shiftキーでダッシュ
+        // ダッシュ判定 // Shiftキーでダッシュ
+        isRunning = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift); 
 
         // ジャンプ
         if (Input.GetButtonDown("Jump") && isGrounded)
@@ -46,19 +46,29 @@ public class PlayerController : MonoBehaviour
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
         }
 
-        // ダッシュ中に逆方向キーを押したらブレーキ
-        if (isRunning && !isGrounded) // 空中にいる間もダッシュジャンプでブレーキできるように
+        //// ダッシュ中に逆方向キーを押したらブレーキ
+        if (isRunning && !isGrounded) 
         {
-            if (moveInput > 0 && rb.linearVelocity.x < 0) // 右入力で左に移動中の場合
+            if (moveInput > 0 && rb.linearVelocity.x < 0) //左ブレーキ
             {
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x + dashBrakeForce * Time.deltaTime, rb.linearVelocity.y);
                 if (rb.linearVelocity.x > 0) rb.linearVelocity = new Vector2(0, rb.linearVelocity.y); // 0を超えたら停止
             }
-            else if (moveInput < 0 && rb.linearVelocity.x > 0) // 左入力で右に移動中の場合
+            else if (moveInput < 0 && rb.linearVelocity.x > 0) // 右ブレーキ
             {
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x - dashBrakeForce * Time.deltaTime, rb.linearVelocity.y);
                 if (rb.linearVelocity.x < 0) rb.linearVelocity = new Vector2(0, rb.linearVelocity.y); // 0を下回ったら停止
             }
+        }
+
+        //アニメーション
+        if(moveInput > 0)
+        {
+            player.transform.localScale = new Vector2(1, 1);
+        }
+        else
+        {
+            player.transform.localScale = new Vector2(-1, 1);
         }
     }
 
@@ -113,10 +123,10 @@ public class PlayerController : MonoBehaviour
     void OnDrawGizmos()
     {
         // 地面判定のGizmo表示
-        if (groundCheck != null)
+        if (player != null)
         {
             Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
+            Gizmos.DrawWireSphere(player.position, groundCheckRadius);
         }
     }
 }
